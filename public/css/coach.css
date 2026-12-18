@@ -102,7 +102,7 @@ body.cx { background: var(--bg); color: var(--ink); }
 .rq-reply { display: flex; gap: 10px; margin-top: 14px; align-items: stretch; }
 .rq-reply textarea { flex: 1; }
 /* challenge editor */
-.rule-row { display: grid; grid-template-columns: 26px 1fr 170px 32px; gap: 8px; align-items: center; margin-bottom: 8px; }
+.rule-row { display: grid; grid-template-columns: 26px 1fr 170px auto 32px; gap: 8px; align-items: center; margin-bottom: 8px; }
 .rule-row .n { color: var(--muted); font-size: 13px; text-align: center; }
 .rule-row .input { height: 40px; }
 .card + .card, form > .card + .card { margin-top: 16px; }
@@ -268,3 +268,27 @@ input:checked + .tick::after, .habit.on .tick::after { content: ''; width: 10px;
 
 .board td:nth-child(2) b { white-space: nowrap; }
 @media (max-width: 760px) { .board .hide-sm { display: none; } }
+
+/* Phased challenges (lib/coach/challenge.js phases): the roadmap on the public page, the phase line in the app,
+   the "from day" field in the editor. */
+.cs-phases { list-style: none; padding: 0; margin: 6px 0 14px; display: grid; gap: 0; }
+.cs-phase { position: relative; padding: 0 0 18px 0; }
+.cs-phase + .cs-phase { border-top: 1px solid var(--line); padding-top: 18px; }
+.cs-phase-head { display: flex; gap: 14px; align-items: baseline; }
+.cs-phase-n { white-space: nowrap; min-width: 18px; font: 600 13px/1 var(--mono, ui-monospace, monospace); color: var(--accent); letter-spacing: .08em; }
+.cs-phase-head b { display: block; font-size: 20px; letter-spacing: -0.02em; color: var(--ink); }
+.cs-phase-head span { display: block; font-size: 14px; color: var(--ink-2); margin-top: 2px; }
+.cs-phase .cs-rules { columns: 1; margin: 10px 0 0 27px; padding-left: 0; list-style: none; line-height: 1.9; }
+.cs-phase .plus { color: var(--accent); font-weight: 700; }
+.ch-phase { margin: 4px 0 2px; font-size: 14px; }
+.ch-phase b { color: var(--ink); font-weight: 600; }
+.ch-phase span { display: block; color: var(--ink-2); font-size: 13px; }
+.rule-row .from { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.rule-row .from .input { width: 64px; }
+@media (max-width: 640px) {
+  .rule-row { grid-template-columns: 26px 1fr 32px; row-gap: 6px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .rule-row [data-f="label"] { grid-column: 2; grid-row: 1; }
+  .rule-row select { grid-column: 2; grid-row: 2; }
+  .rule-row .from { grid-column: 2; grid-row: 3; }
+  .rule-row .x { grid-column: 3; grid-row: 1; }
+}

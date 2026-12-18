@@ -317,6 +317,40 @@ test('points mode: nothing resets; rules score, full days get a bonus', async ()
   assert.equal(chl.state(c, e).finished, true);
 });
 
+test('phases: later rules join on their day, the phase line follows the day, and early days only need early rules', async () => {
+  const { challenge: c } = await chl.save(theCoach, null, {
+    name: 'Phased 6', days: '6', mode: 'points', pointsPerRule: '10', fullDayBonus: '20',
+    phases: '1 | Foundation | Start\n3 | Build\n5 | Become',
+    rules: [{ label: 'Train', proof: 'none' }, { label: 'Walk', proof: 'none', from: '3' }, { label: 'Cold shower', proof: 'none', from: '5' }],
+  });
+  assert.deepEqual(c.phases.map((p) => [p.from, p.name]), [[1, 'Foundation'], [3, 'Build'], [5, 'Become']]);
+  assert.equal((await chl.save(theCoach, null, { name: 'Bad', days: '5', rules: [{ label: 'X', proof: 'none', from: '2' }] })).error, 'At least one rule has to start on day 1.');
+  at('2026-11-20');
+  const { entry: e } = await chl.start(c, cl);
+  let st = chl.state(c, e);
+  assert.equal(st.rulesToday.length, 1);
+  assert.equal(st.phase.name, 'Foundation');
+  assert.equal(st.phase.length, 2);
+  await chl.checkIn(c, e, cl, tickAll(c));
+  assert.equal(chl.state(c, e).todayComplete, true, 'day 1 is full with only its own rule');
+  at('2026-11-22');
+  st = chl.state(c, e);
+  assert.equal(st.phase.name, 'Build');
+  assert.equal(st.phase.dayIn, 1);
+  assert.deepEqual(st.newToday.map((r) => r.label), ['Walk']);
+  await chl.checkIn(c, e, cl, { [`r_${c.rules[0].id}`]: 'on' });
+  assert.equal(chl.state(c, e).todayComplete, false, 'day 3 needs Walk too');
+  at('2026-11-24');
+  st = chl.state(c, e);
+  assert.equal(st.rulesToday.length, 3);
+  assert.equal(st.phase.number, 3);
+  assert.equal(st.points, 10 + 20 + 10);
+  // the public page shows the roadmap
+  const page = await (await s.go(`/c/forge-hybrid/challenge/${c.slug}`)).text();
+  assert.match(page, /3 phases/);
+  assert.match(page, /Days 3 to 4/);
+});
+
 test('cohort layer: apply with answers, coach approves up to the cap, confirm records a demo payment, leaderboard', async () => {
   at('2026-11-16');
   const { challenge: c } = await chl.save(theCoach, null, { name: 'Forge 50 Cohort', days: '50', mode: 'restart', rules: [{ label: 'Train', proof: 'none' }], cohortOn: 'on', cohortStart: '2026-11-10', capacity: '1', cohortPrice: '149', questions: 'Why now?' });
