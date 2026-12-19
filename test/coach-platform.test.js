@@ -347,8 +347,8 @@ test('phases: later rules join on their day, the phase line follows the day, and
   assert.equal(st.points, 10 + 20 + 10);
   // the public page shows the roadmap
   const page = await (await s.go(`/c/forge-hybrid/challenge/${c.slug}`)).text();
-  assert.match(page, /3 phases/);
-  assert.match(page, /Days 3 to 4/);
+  assert.match(page, /Three phases. It gets harder./);
+  assert.match(page, /Days 3–4/);
 });
 
 test('shared start date: early joiners wait for it, late joiners start the day they join', async () => {
