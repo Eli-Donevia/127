@@ -56,7 +56,8 @@
     f.addEventListener('change', function (ev) { var l = ev.target.closest('.habit'); if (l) l.classList.toggle('on', ev.target.checked); f.submit(); });
   });
   // checklist: live state on the row
-  $$('[data-checklist] .rule-main input').forEach(function (i) { i.addEventListener('change', function () { i.closest('.rule').classList.toggle('on', i.checked); }); });
+  var recount = function () { var f = document.querySelector('[data-checklist]'); if (!f) return; var n = $$('.rule-main input:checked', f).length; $$('[data-count]').forEach(function (c) { c.textContent = n; }); };
+  $$('[data-checklist] .rule-main input').forEach(function (i) { i.addEventListener('change', function () { i.closest('.rule').classList.toggle('on', i.checked); recount(); }); });
 
   // ---- adherence slider label ----
   $$('[data-range]').forEach(function (r) { var o = r.closest('label').querySelector('[data-out]'); r.addEventListener('input', function () { o.textContent = r.value + '%'; }); });
@@ -89,7 +90,7 @@
         p.querySelector('input[type=hidden]').value = j.id;
         var img = p.querySelector('img') || p.insertBefore(document.createElement('img'), p.querySelector('label'));
         img.src = j.url;
-        var row = p.closest('.rule'); var cb = row && row.querySelector('.rule-main input'); if (cb) { cb.checked = true; row.classList.add('on'); }
+        var row = p.closest('.rule'); var cb = row && row.querySelector('.rule-main input'); if (cb) { cb.checked = true; row.classList.add('on'); recount(); }
       });
     });
   });

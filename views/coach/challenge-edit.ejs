@@ -7,6 +7,7 @@
       <label class="field"><span>Name</span><input class="input" name="name" required value="<%= c.name %>" placeholder="Demo Coach 50"></label>
       <label class="field"><span>Length (days)</span><input class="input" type="number" name="days" min="3" max="365" value="<%= c.days %>"></label>
     </div>
+    <label class="field"><span>Everyone starts on (optional: leave empty to start the day each person joins)</span><input class="input" type="date" name="startDate" value="<%= c.startDate || '' %>"></label>
     <label class="field"><span>One line</span><input class="input" name="tagline" value="<%= c.tagline || '' %>" placeholder="50 days. 7 rules. Every day."></label>
     <div class="grid2">
       <label class="field"><span>Mode</span><select class="input" name="mode">
@@ -31,10 +32,15 @@
           <option value="photo" <%= r.proof === 'photo' ? 'selected' : '' %>>Needs a photo</option>
           <option value="note" <%= r.proof === 'note' ? 'selected' : '' %>>Needs a note</option>
         </select>
+        <label class="from" title="The day this rule starts"><span>from day</span><input class="input" type="number" min="1" data-f="from" name="rules[<%= i %>][from]" value="<%= r.from && r.from > 1 ? r.from : '' %>" placeholder="1"></label>
         <button type="button" class="x" data-del="rule">×</button>
       </div>
     <% }) %>
     </div>
+  </div>
+  <div class="card">
+    <h3>Phases <span class="muted small">(optional)</span></h3>
+    <label class="field"><span>One per line: the day it starts | name | one line. Give a rule a later "from day" to add it in a later phase.</span><textarea class="input" name="phases" rows="3" placeholder="1 | Foundation | Build the base&#10;31 | Build | Raise the bar&#10;61 | Become | Finish who you said you'd be"><%= (c.phases || []).map(function (p) { return p.from + ' | ' + p.name + (p.note ? ' | ' + p.note : ''); }).join('\n') %></textarea></label>
   </div>
   <div class="card cohort">
     <label class="check big"><input type="checkbox" name="cohortOn" <%= c.cohort.on ? 'checked' : '' %>> <span><b>Add a cohort</b> (optional premium layer): application-only, capped seats, a start date, its own price and a leaderboard.</span></label>

@@ -3,7 +3,7 @@
 
 <% challengeCards.forEach(function (y) { var st = y.st; %>
 <a class="ca-card ch-mini" href="/c/<%= c.slug %>/app/challenge/<%= y.x.slug %>">
-  <%- include('../partials/ring', { value: st.todayDone / y.x.rules.length, big: st.todayDone + '/' + y.x.rules.length, small: 'today', r: 30 }) %>
+  <%- include('../partials/ring', { value: st.todayDone / st.rulesToday.length, big: st.todayDone + '/' + st.rulesToday.length, small: 'today', r: 30 }) %>
   <div><div class="eyebrow accent-t"><%= y.x.name %></div><b class="h">Day <%= st.dayNumber %> of <%= st.of %></b><span class="muted small"><%= st.streak %>-day streak · <%= st.points %> pts</span></div>
   <span class="chev">›</span>
 </a>

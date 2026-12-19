@@ -12,7 +12,7 @@
     <label class="field"><span>Name</span><input class="input" name="name" required value="<%= form.name || '' %>" autocomplete="name"></label>
     <label class="field"><span>Email</span><input class="input" type="email" name="email" required value="<%= form.email || '' %>" autocomplete="email"></label>
     <label class="field"><span>Password</span><input class="input" type="password" name="password" required minlength="8" autocomplete="new-password"></label>
-    <label class="check"><input type="checkbox" name="consent" required> I agree that <%= c.brand.name %> can see the workouts, weight, photos and notes I log here, to coach me. <em class="muted">(Placeholder wording: health-data consent needs Legal before launch.)</em></label>
+    <label class="check"><input type="checkbox" name="consent" required> I agree that <%= c.brand.name %> can see the workouts, photos and notes I log here, to coach me.</label>
     <button class="btn accent block big">Create my account</button>
   </form>
   <p class="small muted">Already have an account? <a class="link" href="/login?next=<%= encodeURIComponent(next) %>">Sign in</a></p>

@@ -1,23 +1,55 @@
 <%- include('partials/brand-top', { bodyClass: 'cb-site' }) %>
 <% var c2 = c; %>
 <header class="cs-nav"><a href="/c/<%= site.slug %>" class="ca-brand"><span class="ca-logo"><%= site.brand.initials %></span><span><%= site.brand.name %></span></a></header>
-<main class="cs-narrow">
+<main class="cs-narrow x-land">
   <%- include('partials/flash') %>
-  <div class="eyebrow accent-t"><%= c2.days %> days · <%= c2.rules.length %> rules</div>
-  <h1><%= c2.name %></h1>
-  <p class="lede"><%= c2.tagline %></p>
-  <div class="card">
-    <h3>Every day, all of these</h3>
-    <ol class="cs-rules"><% c2.rules.forEach(function (r) { %><li><%= r.label %><% if (r.proof !== 'none') { %> <span class="pill"><%= r.proof === 'photo' ? 'photo proof' : 'note' %></span><% } %></li><% }) %></ol>
-    <p class="small muted"><%= c2.mode === 'restart' ? 'Miss any one and you go back to day 1. That is the point.' : 'Points for every rule, a bonus for every full day.' %></p>
-    <% if (e && e.status === 'active') { %>
-      <a class="btn accent block" href="/c/<%= site.slug %>/app/challenge/<%= c2.slug %>">Open today's checklist</a>
-    <% } else if (c2.status !== 'live') { %><p class="muted">This challenge is closed.</p>
+  <% var ph = c2.phases || []; var later = c2.startDate && c2.startDate > today; var pad = function (n) { return String(n).padStart(2, '0'); }; %>
+  <section class="xl-hero">
+    <div class="x-eyebrow"><span><%= site.brand.name %></span><span><%= c2.price ? '$' + c2.price : 'Free' %></span></div>
+    <div class="xl-num"><%= c2.days %><span>days</span></div>
+    <h1 class="xl-h1"><%= c2.tagline || c2.name %></h1>
+    <% if (later) { %><p class="xl-when">Everyone starts <b><%= startLabel %></b><% if (!c2.price) { %> · free<% } %></p><% } %>
+    <div class="xl-cta">
+      <% if (e && e.status === 'active') { %>
+        <a class="x-btn" href="/c/<%= site.slug %>/app/challenge/<%= c2.slug %>">Open today's rules <span class="x-btn-n">→</span></a>
+      <% } else if (c2.status !== 'live') { %><p class="muted">This challenge is closed.</p>
+      <% } else { %>
+        <form method="post" action="/c/<%= site.slug %>/challenge/<%= c2.slug %>/start"><button class="x-btn"><%= c2.price ? (later ? 'Join · $' : 'Start today · $') + c2.price + ' (demo checkout)' : later ? 'Join free' : 'Start today, free' %><span class="x-btn-n">→</span></button></form>
+        <% if (!isClient) { %><p class="xl-fine">Takes 30 seconds. Name, email, password.</p><% } %>
+      <% } %>
+    </div>
+  </section>
+
+  <% var pill = function (r) { return r.proof === 'none' ? '' : '<small>' + (r.proof === 'photo' ? 'Photo proof' : 'Note') + '</small>'; }; %>
+  <section class="xl-sec">
+    <div class="x-list-head"><h2><%= ph.length ? 'Three phases. It gets harder.' : 'Every day, all of these' %></h2></div>
+    <% if (ph.length) { %>
+    <div class="xl-bar"><% ph.forEach(function (p, i) { var to = ph[i + 1] ? ph[i + 1].from - 1 : c2.days; %><span style="flex: <%= to - p.from + 1 %>"></span><% }) %></div>
+    <ol class="xl-phases">
+    <% ph.forEach(function (p, i) { var to = ph[i + 1] ? ph[i + 1].from - 1 : c2.days; var adds = c2.rules.filter(function (r) { return (r.from || 1) >= p.from && (r.from || 1) <= to; }); %>
+      <li>
+        <div class="xl-ph-head"><span class="x-idx"><%= pad(i + 1) %></span><h3><%= p.name %></h3><span class="xl-days">Days <%= p.from %>–<%= to %></span></div>
+        <% if (p.note) { %><p class="xl-ph-note"><%= p.note %></p><% } %>
+        <ul class="xl-rules"><% adds.forEach(function (r) { %><li><span class="xl-mark"><%= i ? '+' : '' %></span><span><%= r.label %><%- pill(r) %></span></li><% }) %></ul>
+      </li>
+    <% }) %>
+    </ol>
     <% } else { %>
-      <form method="post" action="/c/<%= site.slug %>/challenge/<%= c2.slug %>/start"><button class="btn accent block big"><%= c2.price ? 'Start today · $' + c2.price + ' (demo checkout)' : 'Start today, free' %></button></form>
-      <% if (!isClient) { %><p class="small muted">You'll make your account with <%= site.brand.name %> first.</p><% } %>
+    <ul class="xl-rules flat"><% c2.rules.forEach(function (r, i) { %><li><span class="xl-mark"><%= pad(i + 1) %></span><span><%= r.label %><%- pill(r) %></span></li><% }) %></ul>
     <% } %>
-  </div>
+  </section>
+
+  <section class="xl-sec">
+    <div class="x-list-head"><h2>How it works</h2></div>
+    <ol class="xl-how">
+      <li><span class="x-idx">01</span><div><b>Tick your rules</b><p>One screen a day. Every rule you hit scores points.</p></div></li>
+      <li><span class="x-idx">02</span><div><b>Prove it</b><p>A photo for training, a line for reading. No proof, no points.</p></div></li>
+      <li><span class="x-idx">03</span><div><b>Climb the board</b><p><%= c2.mode === 'restart' ? 'Miss a rule and you start again at day 1.' : 'A full day earns a bonus. Nothing resets.' %> First name and last initial only.</p></div></li>
+    </ol>
+  </section>
+  <% if (!c2.cohort.on && board.length) { %>
+  <section class="xl-sec"><div class="x-list-head"><h2>Top of the board</h2></div><ol class="x-board"><% board.forEach(function (b) { %><li class="<%= b.rank <= 3 ? 'top' : '' %>"><span class="x-rank"><%= pad(b.rank) %></span><span class="x-who"><b><%= b.name %></b><small>Day <%= b.dayNumber %> · <%= b.streak %> day streak</small></span><span class="x-pts"><%= b.points.toLocaleString('en-US') %><small>pts</small></span></li><% }) %></ol></section>
+  <% } %>
   <% if (c2.cohort.on) { %>
   <div class="card cohort-card" id="cohort">
     <div class="eyebrow accent-t">Application only · <%= seatsLeft %> of <%= c2.cohort.capacity %> seats left</div>
