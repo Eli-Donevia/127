@@ -7,6 +7,7 @@
   <div class="eyebrow accent-t"><%= c2.days %> days · <%= ph.length ? ph.length + ' phases' : c2.rules.length + ' rules' %></div>
   <h1><%= c2.name %></h1>
   <p class="lede"><%= c2.tagline %></p>
+  <% if (c2.startDate && c2.startDate > today) { %><p class="cs-start">Everyone starts <b><%= startLabel %></b><% if (!c2.price) { %> · free<% } %></p><% } %>
   <div class="card">
     <% var pill = function (r) { return r.proof === 'none' ? '' : ' <span class="pill">' + (r.proof === 'photo' ? 'photo proof' : 'note') + '</span>'; }; %>
     <% if (ph.length) { %>
@@ -28,10 +29,13 @@
       <a class="btn accent block" href="/c/<%= site.slug %>/app/challenge/<%= c2.slug %>">Open today's checklist</a>
     <% } else if (c2.status !== 'live') { %><p class="muted">This challenge is closed.</p>
     <% } else { %>
-      <form method="post" action="/c/<%= site.slug %>/challenge/<%= c2.slug %>/start"><button class="btn accent block big"><%= c2.price ? 'Start today · $' + c2.price + ' (demo checkout)' : 'Start today, free' %></button></form>
+      <form method="post" action="/c/<%= site.slug %>/challenge/<%= c2.slug %>/start"><% var later = c2.startDate && c2.startDate > today; %><button class="btn accent block big"><%= c2.price ? (later ? 'Join · $' : 'Start today · $') + c2.price + ' (demo checkout)' : later ? 'Join free' : 'Start today, free' %></button></form>
       <% if (!isClient) { %><p class="small muted">You'll make your account with <%= site.brand.name %> first.</p><% } %>
     <% } %>
   </div>
+  <% if (!c2.cohort.on && board.length) { %>
+  <div class="card"><h3>Top of the board</h3><ol class="mini-board"><% board.forEach(function (b) { %><li><b><%= b.name %></b><span>Day <%= b.dayNumber %> · <%= b.points %> pts</span></li><% }) %></ol></div>
+  <% } %>
   <% if (c2.cohort.on) { %>
   <div class="card cohort-card" id="cohort">
     <div class="eyebrow accent-t">Application only · <%= seatsLeft %> of <%= c2.cohort.capacity %> seats left</div>

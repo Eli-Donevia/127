@@ -7,6 +7,7 @@
       <label class="field"><span>Name</span><input class="input" name="name" required value="<%= c.name %>" placeholder="Demo Coach 50"></label>
       <label class="field"><span>Length (days)</span><input class="input" type="number" name="days" min="3" max="365" value="<%= c.days %>"></label>
     </div>
+    <label class="field"><span>Everyone starts on (optional: leave empty to start the day each person joins)</span><input class="input" type="date" name="startDate" value="<%= c.startDate || '' %>"></label>
     <label class="field"><span>One line</span><input class="input" name="tagline" value="<%= c.tagline || '' %>" placeholder="50 days. 7 rules. Every day."></label>
     <div class="grid2">
       <label class="field"><span>Mode</span><select class="input" name="mode">

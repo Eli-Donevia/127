@@ -292,3 +292,15 @@ input:checked + .tick::after, .habit.on .tick::after { content: ''; width: 10px;
   .rule-row .from { grid-column: 2; grid-row: 3; }
   .rule-row .x { grid-column: 3; grid-row: 1; }
 }
+.cs-start { font-size: 17px; color: var(--ink-2); margin: -4px 0 18px; }
+.cs-start b { color: var(--ink); }
+.proof-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+.proof-item { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--surface-2); display: flex; flex-direction: column; }
+.proof-item.off { opacity: .55; }
+.proof-item img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; display: block; }
+.proof-meta { padding: 10px 12px 6px; display: grid; gap: 2px; font-size: 13px; color: var(--ink-2); }
+.proof-meta b { color: var(--ink); font-size: 14px; }
+.proof-meta q { color: var(--ink); margin-top: 4px; }
+.proof-item form, .proof-item > .pill { margin: 4px 12px 12px; }
+.rej { color: #f0a08a; margin: 6px 0 0 44px; }
+@media (max-width: 640px) { .proof-grid { grid-template-columns: 1fr 1fr; } }

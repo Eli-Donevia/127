@@ -13,7 +13,7 @@
     <% if (x.mode === 'restart') { %><p class="small muted"><%= st.restarts ? 'Restarted ' + st.restarts + (st.restarts === 1 ? ' time' : ' times') + ' · best run ' + st.best + ' days' : 'No restarts. Keep it that way.' %></p><% } %>
   </div>
 </section>
-<% if (!st.started) { %><div class="ca-card"><p>Your challenge starts <b><%= st.startsOn %></b>.</p></div><% } %>
+<% if (!st.started) { %><div class="ca-card"><p>Your challenge starts <b><%= st.startsOn %></b>. Everyone starts together.</p></div><% } %>
 
 <% if (editable) { %>
 <form method="post" action="<%= base %>/day" class="ca-card checklist" data-checklist>
@@ -23,6 +23,7 @@
   <div class="rule <%= on ? 'on' : '' %>">
     <label class="rule-main"><input type="checkbox" name="r_<%= r.id %>" <%= on ? 'checked' : '' %>><span class="tick"></span><span class="rule-label"><%= r.label %></span>
       <% if (r.proof !== 'none') { %><span class="pill <%= (r.proof === 'photo' ? pf.photo : pf.note) ? 'good' : '' %>"><%= r.proof === 'photo' ? '📷' : '✎' %> proof</span><% } %></label>
+    <% if (day.rejected && day.rejected[r.id] && !on) { %><p class="small rej"><%= c.coachName %> marked this one as not counting. Fix the proof and tick it again.</p><% } %>
     <% if (r.proof === 'note') { %><input class="input proof" name="note_<%= r.id %>" value="<%= pf.note || '' %>" placeholder="What did you do? (needed to count)"><% } %>
     <% if (r.proof === 'photo') { %>
       <div class="proof-photo" data-proof-photo data-url="/c/<%= c.slug %>/app/photo">
@@ -54,6 +55,6 @@
     <a class="btn ghost block" href="<%= base %>/card.svg" download="<%= x.slug %>-day-<%= st.dayNumber %>.svg">Save card</a>
     <a class="btn ghost block" href="<%= base %>/journal.md">Export journal</a>
   </div>
-  <% if (e.track === 'cohort' || x.cohort.on) { %><a class="btn accent block" href="<%= base %>/leaderboard" style="margin-top:10px">Leaderboard</a><% } %>
+  <% { %><a class="btn accent block" href="<%= base %>/leaderboard" style="margin-top:10px">Leaderboard</a><% } %>
 </section>
 <%- include('../partials/app-bottom') %>

@@ -351,6 +351,40 @@ test('phases: later rules join on their day, the phase line follows the day, and
   assert.match(page, /Days 3 to 4/);
 });
 
+test('shared start date: early joiners wait for it, late joiners start the day they join', async () => {
+  const { challenge: c } = await chl.save(theCoach, null, { name: 'Together 30', days: '30', mode: 'points', startDate: '2027-01-04', rules: [{ label: 'Train', proof: 'none' }] });
+  assert.equal(c.startDate, '2027-01-04');
+  at('2026-12-20');
+  const { entry: early } = await chl.start(c, cl);
+  assert.equal(early.startedOn, '2027-01-04');
+  assert.equal(chl.state(c, early).started, false);
+  const page = await (await s.go(`/c/forge-hybrid/challenge/${c.slug}`)).text();
+  assert.match(page, /Everyone starts <b>Mon Jan 4<\/b> · free/);
+  assert.match(page, /Join free/);
+  at('2027-01-09');
+  const late = await member({ role: 'client', coachId: theCoach.id, name: 'Late Joiner' });
+  const { entry: e2 } = await chl.start(c, late);
+  assert.equal(e2.startedOn, '2027-01-09');
+});
+
+test('proof feed: the coach sees notes and photos, and can mark one as not counting', async () => {
+  const { challenge: c } = await chl.save(theCoach, null, { name: 'Proof 10', days: '10', mode: 'points', rules: [{ label: 'Read', proof: 'note' }, { label: 'Walk', proof: 'none' }] });
+  at('2026-12-01');
+  const u = await member({ role: 'client', coachId: theCoach.id, name: 'Nora Quinn' });
+  const { entry: e } = await chl.start(c, u);
+  await chl.checkIn(c, e, u, tickAll(c, { [`note_${c.rules[0].id}`]: 'Atomic Habits ch. 3' }));
+  const feed = chl.proofFeed(c);
+  assert.equal(feed.length, 1);
+  assert.equal(feed[0].name, 'Nora Q.');
+  assert.equal(feed[0].counts, true);
+  assert.equal((await chl.rejectProof({ id: 'someone-else' }, e.id, '2026-12-01', c.rules[0].id)).error, 'Not found.');
+  await chl.rejectProof(theCoach, e.id, '2026-12-01', c.rules[0].id);
+  const after = chl.proofFeed(c)[0];
+  assert.equal(after.counts, false);
+  assert.equal(after.rejected, true);
+  assert.equal(chl.state(c, chl.entry(e.id)).todayComplete, false);
+});
+
 test('cohort layer: apply with answers, coach approves up to the cap, confirm records a demo payment, leaderboard', async () => {
   at('2026-11-16');
   const { challenge: c } = await chl.save(theCoach, null, { name: 'Forge 50 Cohort', days: '50', mode: 'restart', rules: [{ label: 'Train', proof: 'none' }], cohortOn: 'on', cohortStart: '2026-11-10', capacity: '1', cohortPrice: '149', questions: 'Why now?' });

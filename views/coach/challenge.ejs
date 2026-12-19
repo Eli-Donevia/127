@@ -37,6 +37,21 @@
   </div>
   <% } %>
 </div>
+<div class="card" id="proof">
+  <div class="card-title"><h3>Proof <span class="muted small">last 3 days</span></h3></div>
+  <% if (!proof.length) { %><p class="muted small">No photos or notes yet.</p><% } %>
+  <div class="proof-grid">
+  <% proof.forEach(function (p) { %>
+    <div class="proof-item <%= p.counts ? '' : 'off' %>">
+      <% if (p.photo) { %><img src="/c/<%= coachSlug %>/photo/<%= p.photo %>" alt="Proof from <%= p.name %>" loading="lazy"><% } %>
+      <div class="proof-meta"><b><%= p.name %></b><span>Day <%= p.day %> · <%= p.label %></span><span><%= p.rule %></span><% if (p.note) { %><q><%= p.note %></q><% } %></div>
+      <% if (p.counts) { %>
+        <form method="post" action="/coach/challenges/<%= c.id %>/proof/<%= p.entryId %>/reject"><input type="hidden" name="date" value="<%= p.date %>"><input type="hidden" name="rule" value="<%= p.ruleId %>"><button class="btn ghost sm">Doesn't count</button></form>
+      <% } else { %><span class="pill warn"><%= p.rejected ? 'Not counted' : 'Not ticked' %></span><% } %>
+    </div>
+  <% }) %>
+  </div>
+</div>
 <div class="card flush">
   <div class="card-title pad"><h3><%= c.cohort.on ? c.cohort.name + ' leaderboard' : 'Leaderboard' %></h3></div>
   <%- include('partials/board', { rows: board, mode: c.mode }) %>

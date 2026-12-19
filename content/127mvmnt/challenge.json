@@ -1,5 +1,5 @@
 {
-  "_note": "127mvmnt 90: Eli's own 90-day challenge, run on 127's coach platform (lib/coach/challenge.js). scripts/seed-127mvmnt.js loads this. Edit here, then re-run the seed (it updates the challenge in place). Cohort price stays 0 until Eli picks one.",
+  "_note": "127mvmnt 90: Eli's own 90-day challenge, run on 127's coach platform (lib/coach/challenge.js). scripts/seed-127mvmnt.js loads this. Edit here, then re-run the seed (it updates the challenge in place). Completely free (Eli, Dec 19): no paid cohort, no application. Everyone starts Mon Jan 4 2027; late joiners start the day they join.",
   "coach": {
     "brandName": "127mvmnt",
     "slug": "127mvmnt",
@@ -93,20 +93,14 @@
       }
     ],
     "cohort": {
-      "on": true,
-      "name": "Founding 127",
-      "startDate": "2027-01-04",
+      "on": false,
+      "name": "",
+      "startDate": null,
       "capacity": 127,
       "price": 0,
-      "questions": [
-        "Why now? What has to change?",
-        "Who will you be on day 90?",
-        "What usually makes you quit?"
-      ],
-      "perks": [
-        "A weekly live call with Eli",
-        "Your name on the 127mvmnt finisher wall"
-      ]
-    }
+      "questions": [],
+      "perks": []
+    },
+    "startDate": "2027-01-04"
   }
 }
